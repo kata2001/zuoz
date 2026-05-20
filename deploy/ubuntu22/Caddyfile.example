@@ -1,0 +1,15 @@
+api.example.com {
+	reverse_proxy 127.0.0.1:3000
+}
+
+admin.example.com {
+	root * /opt/bot-tele/apps/admin/dist
+	file_server
+	try_files {path} /index.html
+}
+
+shop.example.com {
+	root * /opt/bot-tele/apps/client/dist
+	file_server
+	try_files {path} /index.html
+}

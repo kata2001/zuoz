@@ -1,0 +1,2 @@
+-- RenameIndex
+ALTER INDEX "deposit_addresses_provider_code_coin_network_address_address_ta" RENAME TO "deposit_addresses_provider_code_coin_network_address_addres_key";

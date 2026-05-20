@@ -1,0 +1,17 @@
+[Unit]
+Description=Bot Tele API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=bottele
+Group=bottele
+WorkingDirectory=/opt/bot-tele
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npm run start:api
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

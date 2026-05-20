@@ -1,0 +1,1 @@
+{"version":3,"file":"user-api-auth.d.ts","sourceRoot":"","sources":["../../src/lib/user-api-auth.ts"],"names":[],"mappings":"AACA,OAAO,EAAU,KAAK,IAAI,EAAE,MAAM,cAAc,CAAC;AACjD,OAAO,KAAK,EAAE,YAAY,EAAE,cAAc,EAAE,MAAM,SAAS,CAAC;AAE5D,wBAAgB,oBAAoB,WAEnC;AAED,wBAAsB,oBAAoB,CACxC,OAAO,EAAE,cAAc,EACvB,KAAK,EAAE,YAAY,GAClB,OAAO,CAAC,IAAI,GAAG,IAAI,CAAC,CAwCtB"}

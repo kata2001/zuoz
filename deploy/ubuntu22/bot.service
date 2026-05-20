@@ -1,0 +1,17 @@
+[Unit]
+Description=Bot Tele Telegram Bot
+After=network.target bottele-api.service
+Wants=bottele-api.service
+
+[Service]
+Type=simple
+User=bottele
+Group=bottele
+WorkingDirectory=/opt/bot-tele
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npm run start:bot
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

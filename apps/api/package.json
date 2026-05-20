@@ -1,0 +1,27 @@
+{
+  "name": "@bot-tele/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@bot-tele/db": "0.1.0",
+    "@bot-tele/shared": "0.1.0",
+    "@fastify/cors": "^10.0.1",
+    "@prisma/client": "^6.8.2",
+    "bcryptjs": "^3.0.3",
+    "fastify": "^5.0.0",
+    "nodemailer": "^6.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/nodemailer": "^6.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

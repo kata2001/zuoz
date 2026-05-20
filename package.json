@@ -1,0 +1,33 @@
+{
+  "name": "bot-tele",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio",
+    "import:legacy-users": "node ./scripts/import-legacy-users.mjs",
+    "dev:api": "npm run dev --workspace @bot-tele/api",
+    "dev:bot": "npm run dev --workspace @bot-tele/bot",
+    "dev:admin": "npm run dev --workspace @bot-tele/admin",
+    "dev:client": "npm run dev --workspace @bot-tele/client",
+    "start:api": "npm run start --workspace @bot-tele/api",
+    "start:bot": "npm run start --workspace @bot-tele/bot"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.7",
+    "prisma": "^6.8.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
