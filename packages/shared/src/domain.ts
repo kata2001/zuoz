@@ -47,7 +47,7 @@ export interface PlanSummary {
   name: string;
   descriptionHtml?: string;
   deliveryType: DeliveryType;
-  // Legacy name: this field currently stores USD cents until the Prisma schema is renamed.
+  // Legacy name: this field currently stores USD thousandths until the Prisma schema is renamed.
   defaultPriceVnd: number;
   defaultPriceUsdtMicro?: number;
   isVisible: boolean;
@@ -55,7 +55,7 @@ export interface PlanSummary {
 
 export interface WalletSnapshot {
   userId: number;
-  // Legacy name: this field currently stores USD cents until the Prisma schema is renamed.
+  // Legacy name: this field currently stores USD thousandths until the Prisma schema is renamed.
   balanceVnd: number;
   balanceUsdtMicro: number;
 }

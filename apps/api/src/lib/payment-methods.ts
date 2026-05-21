@@ -27,7 +27,7 @@ export function getDefaultPaymentMethods(config: ApiConfig): EffectivePaymentMet
         pollIntervalMs: 30000,
         minConfirmations: 1,
         settlementCurrency: "USD",
-        settlementScale: 2
+        settlementScale: 3
       }
     },
     {
@@ -46,7 +46,7 @@ export function getDefaultPaymentMethods(config: ApiConfig): EffectivePaymentMet
         minConfirmations: 3,
         lookbackBlocks: 2500,
         settlementCurrency: "USD",
-        settlementScale: 2
+        settlementScale: 3
       }
     },
     {

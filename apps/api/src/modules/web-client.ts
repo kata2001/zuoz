@@ -412,7 +412,10 @@ export async function registerWebClientModule(app: FastifyInstance) {
 
   app.get("/api/web/catalog", async (request) => {
     const language = ((request.query as { language?: LanguageCode }).language ?? "vi") as LanguageCode;
-    return getVisibleCatalog(language);
+    return {
+      ...(await getVisibleCatalog(language)),
+      supportContact: getSupportContact()
+    };
   });
 
   app.get("/api/web/products/:productId/plans", async (request, reply) => {
@@ -446,7 +449,11 @@ export async function registerWebClientModule(app: FastifyInstance) {
       return reply;
     }
 
-    return listOrdersForUser(user.id);
+    const query = request.query as {
+      q?: string;
+    };
+
+    return listOrdersForUser(user.id, query.q);
   });
 
   app.get("/api/web/orders/:orderId", async (request, reply) => {
@@ -644,7 +651,11 @@ export async function registerWebClientModule(app: FastifyInstance) {
       return reply;
     }
 
-    return listOrdersForUser(user.id);
+    const query = request.query as {
+      q?: string;
+    };
+
+    return listOrdersForUser(user.id, query.q);
   });
 
   app.get("/api/client/orders/:orderId", async (request, reply) => {
@@ -801,4 +812,8 @@ function resolveShopBaseUrl(request: FastifyRequest) {
 function getPasswordResetTtlMinutes() {
   const minutes = Number(process.env.PASSWORD_RESET_TTL_MINUTES ?? 60);
   return Number.isFinite(minutes) ? Math.max(5, minutes) : 60;
+}
+
+function getSupportContact() {
+  return process.env.SUPPORT_CONTACT?.trim() || "@suportsbgm";
 }

@@ -11,7 +11,7 @@ export declare function createOrderForUser(userId: bigint, body: {
     planName: string;
     totalVnd: bigint;
 }>;
-export declare function listOrdersForUser(userId: bigint): Promise<{
+export declare function listOrdersForUser(userId: bigint, q?: string): Promise<{
     id: string;
     status: import("@bot-tele/db").$Enums.OrderStatus;
     totalVnd: bigint;

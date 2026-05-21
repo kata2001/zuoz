@@ -133,12 +133,14 @@ export default function App() {
   const [selectedOrder, setSelectedOrder] = useState<OrderDetail | null>(null);
   const [orderRouteId, setOrderRouteId] = useState<string | null>(() => parseClientRoute(window.location.pathname).orderId);
   const [resetToken, setResetToken] = useState<string | null>(() => parseClientRoute(window.location.pathname).resetToken);
+  const [orderSearchInput, setOrderSearchInput] = useState("");
+  const [orderQuery, setOrderQuery] = useState("");
   const [topupMethods, setTopupMethods] = useState<TopupMethod[]>([]);
   const [topups, setTopups] = useState<TopupItem[]>([]);
   const [activeTopup, setActiveTopup] = useState<TopupItem | null>(null);
   const [topupSuccessPopup, setTopupSuccessPopup] = useState<TopupSuccessPopup | null>(null);
   const [purchaseErrorPopup, setPurchaseErrorPopup] = useState<PurchaseErrorPopup | null>(null);
-  const [topupAmountInput, setTopupAmountInput] = useState("1.00");
+  const [topupAmountInput, setTopupAmountInput] = useState("1.000");
   const [quantity, setQuantity] = useState("1");
   const [couponCode, setCouponCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -326,11 +328,16 @@ export default function App() {
 
   const recentLedger = walletData?.recentLedger ?? [];
   const walletBalance = walletData?.wallet.balanceVnd ?? viewer?.wallet.balanceVnd ?? "0";
+  const supportContact = catalog?.supportContact?.trim() || null;
   const apiProductIdExample =
     selectedGroupId !== STANDALONE_GROUP
       ? selectedGroupId
       : catalog?.products[0]?.id ?? "PRODUCT_ID";
   const apiPlanIdExample = selectedPlan?.id ?? currentPlanCards[0]?.id ?? "PLAN_ID";
+  const selectedPlanQuantity = normalizePurchaseQuantity(quantity);
+  const selectedPlanTotalPrice = selectedPlan
+    ? calculatePlanTotalMinorUnits(selectedPlan, selectedPlanQuantity)
+    : "0";
 
   function navigateToScreen(nextScreen: Screen) {
     const nextPath = buildClientPath(nextScreen);
@@ -376,7 +383,7 @@ export default function App() {
         setViewer(me);
         const [wallet, orderList, methods, topupList] = await Promise.all([
           clientApi.getWallet(),
-          clientApi.listOrders(),
+          clientApi.listOrders({ q: orderQuery }),
           clientApi.getTopupMethods(),
           clientApi.listTopups()
         ]);
@@ -414,7 +421,7 @@ export default function App() {
     const [me, wallet, orderList, methods, topupList] = await Promise.all([
       clientApi.getMe(),
       clientApi.getWallet(),
-      clientApi.listOrders(),
+      clientApi.listOrders({ q: orderQuery }),
       clientApi.getTopupMethods(),
       clientApi.listTopups()
     ]);
@@ -453,7 +460,7 @@ export default function App() {
       setViewer(result);
       const [wallet, orderList, methods, topupList] = await Promise.all([
         clientApi.getWallet(),
-        clientApi.listOrders(),
+        clientApi.listOrders({ q: orderQuery }),
         clientApi.getTopupMethods(),
         clientApi.listTopups()
       ]);
@@ -641,6 +648,28 @@ export default function App() {
     navigateToOrder(orderId);
   }
 
+  async function handleOrderSearchSubmit(event: FormEvent) {
+    event.preventDefault();
+    const nextQuery = orderSearchInput.trim();
+    setOrderQuery(nextQuery);
+    setBusy(true);
+
+    try {
+      const orderList = await clientApi.listOrders({ q: nextQuery });
+      setOrders(orderList);
+      setSelectedOrder(null);
+      setOrderRouteId(null);
+      if (window.location.pathname !== buildClientPath("orders")) {
+        window.history.pushState({}, "", buildClientPath("orders"));
+      }
+      setScreen("orders");
+    } catch (error) {
+      setMessage(renderError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleDownloadOrder(orderId: string) {
     try {
       const order =
@@ -653,14 +682,9 @@ export default function App() {
       downloadTextFile(
         buildOrderTxtFileName(order.id),
         buildOrderTxtContent({
-          orderId: order.id,
-          planName: order.planName,
-          status: order.status,
-          quantity: order.quantity,
-          totalVnd: order.totalVnd,
-          createdAt: order.createdAt,
+          fileName: buildOrderTxtFileName(order.id),
           deliveredPayload: order.deliveredPayload
-        })
+        } as Parameters<typeof buildOrderTxtContent>[0])
       );
       setMessage(`Downloaded order ${order.id}.`);
     } catch (error) {
@@ -973,6 +997,7 @@ export default function App() {
                   {screen === "reset-password"
                     ? "Reset links are sent to the email address stored on your account."
                     : "After login, every plan card shows a visible plan ID for API purchases."}
+                  {supportContact ? ` Contact ${supportContact} if you need help.` : ""}
                 </p>
               </div>
 
@@ -1074,6 +1099,13 @@ export default function App() {
             ))}
           </nav>
 
+          {supportContact ? (
+            <div className="support-note support-note-inline">
+              <span className="dot" />
+              <p>Need help? Contact {supportContact} for support.</p>
+            </div>
+          ) : null}
+
           {message ? <div className="message inline">{message}</div> : null}
 
           {topupSuccessPopup ? (
@@ -1162,6 +1194,10 @@ export default function App() {
                   <Detail label="Price" value={`$${formatMoney(selectedPlan.defaultPriceVnd)} USD`} />
                   <Detail label="Delivery" value={humanizeDelivery(selectedPlan.deliveryType)} />
                   <Detail label="Stock" value={String(selectedPlan.availableStock)} />
+                  <Detail
+                    label="Total price"
+                    value={`$${formatMoney(selectedPlanTotalPrice)} USD`}
+                  />
                 </div>
 
                 {selectedPlan.quantityPrices.length > 0 ? (
@@ -1476,6 +1512,49 @@ export default function App() {
                   </div>
                 </div>
 
+                <form className="stack" onSubmit={handleOrderSearchSubmit}>
+                  <label>
+                    Search your orders
+                    <input
+                      placeholder="Order ID or delivered stock content"
+                      value={orderSearchInput}
+                      onChange={(event) => setOrderSearchInput(event.target.value)}
+                    />
+                  </label>
+                  <div className="action-row">
+                    <button disabled={busy} type="submit">
+                      Search
+                    </button>
+                    {orderQuery ? (
+                      <button
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() => {
+                          setOrderSearchInput("");
+                          setOrderQuery("");
+                          setBusy(true);
+                          void clientApi
+                            .listOrders({ q: "" })
+                            .then((orderList) => {
+                              setOrders(orderList);
+                              setSelectedOrder(null);
+                              setOrderRouteId(null);
+                            })
+                            .catch((error) => {
+                              setMessage(renderError(error));
+                            })
+                            .finally(() => {
+                              setBusy(false);
+                            });
+                        }}
+                        type="button"
+                      >
+                        Clear
+                      </button>
+                    ) : null}
+                  </div>
+                </form>
+
                 <div className="timeline">
                   {orders.map((order) => (
                     <button className="timeline-row" key={order.id} onClick={() => void handleOpenOrder(order.id)} type="button">
@@ -1493,7 +1572,11 @@ export default function App() {
                     </button>
                   ))}
 
-                  {orders.length === 0 ? <div className="empty-state">No orders yet.</div> : null}
+                  {orders.length === 0 ? (
+                    <div className="empty-state">
+                      {orderQuery ? "No matching orders found." : "No orders yet."}
+                    </div>
+                  ) : null}
                 </div>
               </section>
             </section>
@@ -1605,7 +1688,7 @@ export default function App() {
 
               <div className="stack">
                 <div className="preset-row">
-                  {["1.00", "2.00", "5.00", "10.00"].map((amount) => (
+                  {["1.000", "2.000", "5.000", "10.000"].map((amount) => (
                     <button
                       className={topupAmountInput === amount ? "secondary active-tone" : "secondary"}
                       key={amount}
@@ -1620,7 +1703,7 @@ export default function App() {
                 <label>
                   Custom amount (USD)
                   <input
-                    placeholder="1.05"
+                    placeholder="1.050"
                     value={topupAmountInput}
                     onChange={(event) => setTopupAmountInput(event.target.value)}
                   />
@@ -1794,7 +1877,7 @@ export default function App() {
               </p>
 
               <p className="muted-note">
-                `price` and `balance` are USD strings with 2 decimal places.
+                `price` and `balance` are USD strings with 3 decimal places.
               </p>
 
               <div className="stack">
@@ -2047,6 +2130,22 @@ function inferTokenDecimals(network?: string | null) {
   return network?.toUpperCase() === "BEP20" ? 18 : 6;
 }
 
+function normalizePurchaseQuantity(value: string) {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
+}
+
+function calculatePlanTotalMinorUnits(
+  plan: Pick<PlanDetail, "defaultPriceVnd" | "quantityPrices">,
+  quantity: number
+) {
+  const matchingTier = plan.quantityPrices
+    .filter((tier) => quantity >= tier.minQuantity)
+    .at(-1);
+  const unitPriceMinor = BigInt(matchingTier?.unitPriceVnd ?? plan.defaultPriceVnd);
+  return (unitPriceMinor * BigInt(quantity)).toString();
+}
+
 function findOpenTopup(items: TopupItem[]) {
   return items.find((item) => isTopupPending(item.status)) ?? null;
 }
@@ -2099,7 +2198,7 @@ function buildApiProductPlansResponseExample(productId: string) {
           planId: "101",
           planName: "Gmail Old Basic",
           description: "1 old Gmail account.",
-          price: "1.20",
+          price: "1.200",
           stock: 42
         }
       ]
@@ -2123,7 +2222,7 @@ function buildApiPlanInfoResponseExample(planId: string) {
       productName: "Gmail Old",
       planName: "Gmail Old Basic",
       description: "1 old Gmail account.",
-      price: "1.20",
+      price: "1.200",
       stock: 42
     },
     null,
@@ -2141,7 +2240,7 @@ function buildApiBalanceExample() {
 function buildApiBalanceResponseExample() {
   return JSON.stringify(
     {
-      balance: "9.80"
+      balance: "9.800"
     },
     null,
     2
@@ -2163,9 +2262,9 @@ function buildApiOrderResponseExample(planId: string) {
       ok: true,
       orderId: "ord_demo_public_id",
       deliveredPayload: "email@example.com|password123",
-      balanceAfter: "8.60",
+      balanceAfter: "8.600",
       planName: `Plan ${planId}`,
-      totalPrice: "1.20"
+      totalPrice: "1.200"
     },
     null,
     2

@@ -254,6 +254,7 @@ export const clientApi = {
 
   getCatalog: () =>
     request<{
+      supportContact?: string | null;
       products: Array<{ id: string; slug: string; iconUrl?: string | null; name: string; description?: string; plansCount: number }>;
       standalonePlans: Array<{ id: string; slug: string; iconUrl?: string | null; name: string; description?: string; defaultPriceVnd: string; deliveryType: string; availableStock: number }>;
     }>("/web/catalog"),
@@ -291,7 +292,7 @@ export const clientApi = {
       quantityPrices: Array<{ minQuantity: number; unitPriceVnd: string }>;
     }>(`/web/plans/${planId}`),
 
-  listOrders: () =>
+  listOrders: (query?: { q?: string }) =>
     request<
       Array<{
         id: string;
@@ -302,7 +303,7 @@ export const clientApi = {
         createdAt: string;
         hasDelivery: boolean;
       }>
-    >("/web/orders"),
+    >(`/web/orders${query?.q?.trim() ? `?q=${encodeURIComponent(query.q.trim())}` : ""}`),
 
   getOrder: (orderId: string) =>
     request<{

@@ -1,17 +1,8 @@
-import { formatUsdMinorUnits } from "./money.js";
 export function buildOrderTxtContent(input) {
-    const createdAt = input.createdAt instanceof Date
-        ? input.createdAt.toISOString()
-        : input.createdAt
-            ? new Date(input.createdAt).toISOString()
-            : null;
+    const fileName = input.fileName ??
+        (input.orderId !== undefined ? buildOrderTxtFileName(input.orderId) : "order.txt");
     return [
-        `Order ID: ${input.orderId}`,
-        `Plan: ${input.planName}`,
-        `Status: ${input.status}`,
-        `Quantity: ${input.quantity}`,
-        `Total: $${formatUsdMinorUnits(String(input.totalVnd))}`,
-        createdAt ? `Created at: ${createdAt}` : "",
+        `Filename: ${fileName}`,
         "",
         "Delivered payload:",
         input.deliveredPayload?.trim() || "(empty)"

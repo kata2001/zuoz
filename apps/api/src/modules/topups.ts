@@ -1032,11 +1032,11 @@ function getExpectedAtomicAmount(requestedAmountMinor: bigint, tokenDecimals: nu
 }
 
 function tokenAtomicUnitsToUsdMinorUnits(value: bigint, tokenDecimals: number) {
-  if (tokenDecimals <= 2) {
-    return value * 10n ** BigInt(2 - tokenDecimals);
+  if (tokenDecimals <= 3) {
+    return value * 10n ** BigInt(3 - tokenDecimals);
   }
 
-  return value / 10n ** BigInt(tokenDecimals - 2);
+  return value / 10n ** BigInt(tokenDecimals - 3);
 }
 
 function toPrismaJsonValue(value: unknown) {

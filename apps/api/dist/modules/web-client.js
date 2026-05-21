@@ -332,7 +332,10 @@ export async function registerWebClientModule(app) {
     });
     app.get("/api/web/catalog", async (request) => {
         const language = (request.query.language ?? "vi");
-        return getVisibleCatalog(language);
+        return {
+            ...(await getVisibleCatalog(language)),
+            supportContact: getSupportContact()
+        };
     });
     app.get("/api/web/products/:productId/plans", async (request, reply) => {
         const params = request.params;
@@ -357,7 +360,8 @@ export async function registerWebClientModule(app) {
         if (!user) {
             return reply;
         }
-        return listOrdersForUser(user.id);
+        const query = request.query;
+        return listOrdersForUser(user.id, query.q);
     });
     app.get("/api/web/orders/:orderId", async (request, reply) => {
         const user = await requireWebSessionUser(request, reply);
@@ -511,7 +515,8 @@ export async function registerWebClientModule(app) {
         if (!user) {
             return reply;
         }
-        return listOrdersForUser(user.id);
+        const query = request.query;
+        return listOrdersForUser(user.id, query.q);
     });
     app.get("/api/client/orders/:orderId", async (request, reply) => {
         const user = await requireClientApiUser(request, reply);
@@ -620,5 +625,8 @@ function resolveShopBaseUrl(request) {
 function getPasswordResetTtlMinutes() {
     const minutes = Number(process.env.PASSWORD_RESET_TTL_MINUTES ?? 60);
     return Number.isFinite(minutes) ? Math.max(5, minutes) : 60;
+}
+function getSupportContact() {
+    return process.env.SUPPORT_CONTACT?.trim() || "@suportsbgm";
 }
 //# sourceMappingURL=web-client.js.map

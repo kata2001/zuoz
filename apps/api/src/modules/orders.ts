@@ -163,6 +163,16 @@ export async function registerOrdersModule(app: FastifyInstance) {
                 }
               }
             },
+            {
+              delivery: {
+                is: {
+                  deliveredPayload: {
+                    contains: q,
+                    mode: "insensitive"
+                  }
+                }
+              }
+            },
             ...( /^\d+$/.test(q)
               ? [
                   {
@@ -549,11 +559,36 @@ export async function createOrderForUser(
   });
 }
 
-export async function listOrdersForUser(userId: bigint) {
+export async function listOrdersForUser(userId: bigint, q?: string) {
+  const normalizedQuery = q?.trim();
+  const where = normalizedQuery
+    ? ({
+        userId,
+        OR: [
+          {
+            publicId: {
+              contains: normalizedQuery,
+              mode: "insensitive"
+            }
+          },
+          {
+            delivery: {
+              is: {
+                deliveredPayload: {
+                  contains: normalizedQuery,
+                  mode: "insensitive"
+                }
+              }
+            }
+          }
+        ]
+      } satisfies Prisma.OrderWhereInput)
+    : {
+        userId
+      };
+
   const orders = await prisma.order.findMany({
-    where: {
-      userId
-    },
+    where,
     include: {
       plan: {
         include: {

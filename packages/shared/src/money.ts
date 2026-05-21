@@ -1,6 +1,6 @@
-const USD_MINOR_DIGITS = 2n;
+const USD_MINOR_DIGITS = 3n;
 const USD_MINOR_FACTOR = 10n ** USD_MINOR_DIGITS;
-const USD_DECIMAL_INPUT = /^-?\d+(?:\.\d{1,2})?$/;
+const USD_DECIMAL_INPUT = /^-?\d+(?:\.\d{1,3})?$/;
 
 export class MoneyInputError extends Error {
   code: string;
@@ -25,7 +25,7 @@ export function parseUsdInputToMinorUnits(value: string | number | bigint) {
   if (!USD_DECIMAL_INPUT.test(normalized)) {
     throw new MoneyInputError(
       "INVALID_MONEY_AMOUNT",
-      "Amount must be a number with up to 2 decimal places."
+      "Amount must be a number with up to 3 decimal places."
     );
   }
 
@@ -33,7 +33,7 @@ export function parseUsdInputToMinorUnits(value: string | number | bigint) {
   const unsigned = sign < 0 ? normalized.slice(1) : normalized;
   const [wholePartRaw, fractionalPartRaw = ""] = unsigned.split(".");
   const wholePart = wholePartRaw || "0";
-  const fractionalPart = `${fractionalPartRaw}00`.slice(0, 2);
+  const fractionalPart = `${fractionalPartRaw}000`.slice(0, 3);
   const minorUnits =
     BigInt(wholePart) * USD_MINOR_FACTOR + BigInt(fractionalPart || "0");
 
@@ -45,7 +45,7 @@ export function formatUsdMinorUnits(value: string | number | bigint) {
   const sign = minorUnits < 0n ? "-" : "";
   const absolute = minorUnits < 0n ? -minorUnits : minorUnits;
   const wholePart = absolute / USD_MINOR_FACTOR;
-  const fractionalPart = String(absolute % USD_MINOR_FACTOR).padStart(2, "0");
+  const fractionalPart = String(absolute % USD_MINOR_FACTOR).padStart(3, "0");
 
   return `${sign}${wholePart.toString()}.${fractionalPart}`;
 }
@@ -53,7 +53,7 @@ export function formatUsdMinorUnits(value: string | number | bigint) {
 export function usdMinorUnitsToUsdtMicro(value: string | number | bigint) {
   const minorUnits = toMinorUnitsBigInt(value);
 
-  return minorUnits * 10_000n;
+  return minorUnits * 1_000n;
 }
 
 export function usdMinorUnitsToTokenAtomicUnits(
@@ -63,11 +63,11 @@ export function usdMinorUnitsToTokenAtomicUnits(
   const minorUnits = toMinorUnitsBigInt(value);
   const decimals = normalizeTokenDecimals(tokenDecimals);
 
-  if (decimals < 2) {
-    return minorUnits / 10n ** BigInt(2 - decimals);
+  if (decimals < Number(USD_MINOR_DIGITS)) {
+    return minorUnits / 10n ** BigInt(Number(USD_MINOR_DIGITS) - decimals);
   }
 
-  return minorUnits * 10n ** BigInt(decimals - 2);
+  return minorUnits * 10n ** BigInt(decimals - Number(USD_MINOR_DIGITS));
 }
 
 export function formatTokenAtomicUnits(

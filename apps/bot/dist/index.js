@@ -116,7 +116,7 @@ async function main() {
         }
         catch (error) {
             if (error instanceof MoneyInputError) {
-                await ctx.reply("Send a valid USD amount like `1.05`, or type `cancel`.", {
+                await ctx.reply("Send a valid USD amount like `1.050`, or type `cancel`.", {
                     parse_mode: "Markdown"
                 });
                 return;
@@ -292,12 +292,7 @@ async function main() {
         try {
             const order = await api.getOrder(String(ctx.from.id), ctx.match[1]);
             const fileContent = buildOrderTxtContent({
-                orderId: order.id,
-                planName: order.planName,
-                status: order.status,
-                quantity: order.quantity,
-                totalVnd: order.totalVnd,
-                createdAt: order.createdAt,
+                fileName: buildOrderTxtFileName(order.id),
                 deliveredPayload: order.deliveredPayload
             });
             await ctx.replyWithDocument(new InputFile(Buffer.from(fileContent, "utf8"), buildOrderTxtFileName(order.id)), {
@@ -321,7 +316,7 @@ async function main() {
         }
         pendingOrderQuantityByUser.delete(ctx.from.id);
         pendingCustomTopupUsers.add(ctx.from.id);
-        await ctx.reply("Send your custom USD amount, for example `1.05`. Type `cancel` to stop.", {
+        await ctx.reply("Send your custom USD amount, for example `1.050`. Type `cancel` to stop.", {
             parse_mode: "Markdown"
         });
     });
@@ -386,7 +381,7 @@ async function main() {
     });
     bot.callbackQuery("support", async (ctx) => {
         await safeAnswerCallbackQuery(ctx);
-        await ctx.reply(botText.support, {
+        await ctx.reply(`Please contact Telegram ${config.supportContact} for support.`, {
             reply_markup: buildBackToMainKeyboard()
         });
     });
@@ -448,14 +443,14 @@ function buildOrderActionsKeyboard(orderId) {
 }
 function buildTopupAmountKeyboard() {
     return new InlineKeyboard()
-        .text("$1.00", "topup-amount:1.00")
-        .text("$2.00", "topup-amount:2.00")
+        .text("$1.000", "topup-amount:1.000")
+        .text("$2.000", "topup-amount:2.000")
         .row()
-        .text("$5.00", "topup-amount:5.00")
-        .text("$10.00", "topup-amount:10.00")
+        .text("$5.000", "topup-amount:5.000")
+        .text("$10.000", "topup-amount:10.000")
         .row()
-        .text("$20.00", "topup-amount:20.00")
-        .text("$50.00", "topup-amount:50.00")
+        .text("$20.000", "topup-amount:20.000")
+        .text("$50.000", "topup-amount:50.000")
         .row()
         .text("Custom amount", "topup-custom")
         .row()

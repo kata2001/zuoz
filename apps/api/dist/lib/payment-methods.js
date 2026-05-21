@@ -18,7 +18,7 @@ export function getDefaultPaymentMethods(config) {
                 pollIntervalMs: 30000,
                 minConfirmations: 1,
                 settlementCurrency: "USD",
-                settlementScale: 2
+                settlementScale: 3
             }
         },
         {
@@ -37,7 +37,7 @@ export function getDefaultPaymentMethods(config) {
                 minConfirmations: 3,
                 lookbackBlocks: 2500,
                 settlementCurrency: "USD",
-                settlementScale: 2
+                settlementScale: 3
             }
         },
         {

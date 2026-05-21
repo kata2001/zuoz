@@ -1,9 +1,10 @@
 type OrderTextInput = {
-    orderId: string | number | bigint;
-    planName: string;
-    status: string;
-    quantity: number;
-    totalVnd: string | number | bigint;
+    orderId?: string | number | bigint;
+    fileName?: string;
+    planName?: string;
+    status?: string;
+    quantity?: number;
+    totalVnd?: string | number | bigint;
     createdAt?: string | Date | null;
     deliveredPayload?: string | null;
 };

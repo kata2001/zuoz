@@ -455,6 +455,10 @@ label {
   color: #8a5a29;
 }
 
+.support-note-inline {
+  margin-top: 14px;
+}
+
 .dot {
   width: 10px;
   height: 10px;
@@ -728,7 +732,7 @@ label {
 }
 
 .plan-popup-details {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .separated-form {

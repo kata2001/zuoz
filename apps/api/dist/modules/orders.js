@@ -127,6 +127,16 @@ export async function registerOrdersModule(app) {
                             }
                         }
                     },
+                    {
+                        delivery: {
+                            is: {
+                                deliveredPayload: {
+                                    contains: q,
+                                    mode: "insensitive"
+                                }
+                            }
+                        }
+                    },
                     ...(/^\d+$/.test(q)
                         ? [
                             {
@@ -442,11 +452,35 @@ export async function createOrderForUser(userId, body) {
         };
     });
 }
-export async function listOrdersForUser(userId) {
-    const orders = await prisma.order.findMany({
-        where: {
+export async function listOrdersForUser(userId, q) {
+    const normalizedQuery = q?.trim();
+    const where = normalizedQuery
+        ? {
+            userId,
+            OR: [
+                {
+                    publicId: {
+                        contains: normalizedQuery,
+                        mode: "insensitive"
+                    }
+                },
+                {
+                    delivery: {
+                        is: {
+                            deliveredPayload: {
+                                contains: normalizedQuery,
+                                mode: "insensitive"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+        : {
             userId
-        },
+        };
+    const orders = await prisma.order.findMany({
+        where,
         include: {
             plan: {
                 include: {

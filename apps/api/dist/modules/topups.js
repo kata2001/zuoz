@@ -786,10 +786,10 @@ function getExpectedAtomicAmount(requestedAmountMinor, tokenDecimals) {
     return usdMinorUnitsToTokenAtomicUnits(requestedAmountMinor, tokenDecimals);
 }
 function tokenAtomicUnitsToUsdMinorUnits(value, tokenDecimals) {
-    if (tokenDecimals <= 2) {
-        return value * 10n ** BigInt(2 - tokenDecimals);
+    if (tokenDecimals <= 3) {
+        return value * 10n ** BigInt(3 - tokenDecimals);
     }
-    return value / 10n ** BigInt(tokenDecimals - 2);
+    return value / 10n ** BigInt(tokenDecimals - 3);
 }
 function toPrismaJsonValue(value) {
     return JSON.parse(JSON.stringify(value));
